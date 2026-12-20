@@ -1,0 +1,7 @@
+game.c
+agent.c
+act1.c
+act2.c
+states.c
+rnd.c
+ai.c

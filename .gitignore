@@ -1,0 +1,5 @@
+build/
+data/
+zcc_opt.def
+*.sp-tmp
+.DS_Store

@@ -1,0 +1,6 @@
+hud.c
+../../lib/gitinit2gameshit/src/cache/sp_cache_job.c
+../../lib/gitinit2gameshit/src/sprite/sp_spr_transparency_set.c
+../../lib/gitinit2gameshit/src/sprite/sp_spr_attr5_set.c
+../../lib/gitinit2gameshit/src/sprite/sp_spr_layers_set.c
+../../lib/gitinit2gameshit/src/sprite/sp_spr_8bpp_pattern_upload.c

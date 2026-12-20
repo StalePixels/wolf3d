@@ -1,0 +1,6 @@
+load.c
+../../build/gen/gamepal.c
+../../lib/gitinit2gameshit/src/palette/sp_pal_9bit_load.c
+../../build/gen/sintab.c
+song.c
+../../lib/gitinit2gameshit/src/irq/sp_video_is_60hz.c
