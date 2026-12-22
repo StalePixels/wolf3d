@@ -1,7 +1,8 @@
 # wolf3d
 
 A NEX program for the ZX Spectrum Next, written in C for z88dk with zsdcc. It uses
-the framework at `lib/gitinit2gameshit` (the `sp_` functions).
+the [gitinit2gameshit](https://github.com/StalePixels/gitinit2gameshit) framework, in
+`lib/gitinit2gameshit` (the `sp_` functions).
 
 ## Where to read
 

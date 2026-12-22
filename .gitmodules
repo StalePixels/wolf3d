@@ -1,3 +1,6 @@
 [submodule "lib/gitinit2gameshit"]
 	path = lib/gitinit2gameshit
 	url = https://github.com/StalePixels/gitinit2gameshit.git
+[submodule "lib/id-wolf3d"]
+	path = lib/id-wolf3d
+	url = https://github.com/id-software/wolf3d

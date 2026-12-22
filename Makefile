@@ -5,6 +5,26 @@
 NAME := wolf3d
 BUILD_DIR := build
 
+# What the build needs. make stops when a tool is missing, and gets the rest
+# itself: the submodules here, the Docker image and the game data below.
+# This comes first, because the file lists need the framework.
+ifneq ($(MAKECMDGOALS),clean)
+TOOLS := git docker python3 curl unzip shasum
+MISSING := $(strip $(foreach t,$(TOOLS),$(if $(shell command -v $(t) 2>/dev/null),,$(t))))
+ifneq ($(MISSING),)
+$(error Install these first: $(MISSING))
+endif
+SUBMODULE_FILES := lib/gitinit2gameshit/AGENTS.md lib/id-wolf3d/WOLFSRC/OBJ/GAMEPAL.OBJ
+sp_absent = $(strip $(foreach f,$(SUBMODULE_FILES),$(shell test -f $(f) || echo $(f))))
+ifneq ($(sp_absent),)
+$(info   GET   submodules)
+$(shell git submodule update --init >&2)
+ifneq ($(sp_absent),)
+$(error Cannot get the submodules: $(sp_absent) is missing)
+endif
+endif
+endif
+
 # Each build type, debug or release, has its own folder in build/, with its
 # objects and the link's files in tmp/. A change of type never needs make clean:
 # each type builds only what changed in its own folder. make release sets it.
@@ -82,21 +102,41 @@ CFLAGS = +zxn -vn -startup=31 -clib=sdcc_iy -SO3 --opt-code-size $(OPT_FLAGS) \
 	-I$(SP_LIB_ABS)/src -pragma-include:$(CURDIR)/zpragma.inc $(SP_PRAGMAS)
 
 
-# id's files, which the user puts in data/ (README.md, "The files from id
-# Software"). The build reads only GAMEPAL.OBJ; the program reads the .WL1
-# files on the SD card, from the folder of the NEX.
-DATA_DIR := data
+# id's palette, from the submodule of id's source release.
+GAMEPAL := lib/id-wolf3d/WOLFSRC/OBJ/GAMEPAL.OBJ
 
-$(DATA_DIR)/GAMEPAL.OBJ:
-	$(error $@ is missing: see "The files from id Software" in README.md)
+# The game data: the .WL1 files of the v1.4 shareware release, downloaded into
+# data/. make gets the missing ones first; no code depends on them. make clean
+# keeps them. The program reads them on the SD card, from the folder of the NEX.
+DATA_URL := https://archive.org/download/wolf3dsw/wolf3dsw.zip
+DATA_SHA256 := 76ee5e73e7d6341aefff620989bb5f828e9d295982afd5415b62dee7fe54eb64
+DATA_DIR := data
+DATA_ZIP := $(DATA_DIR)/wolf3dsw.zip
+DATA_FILES := $(addprefix $(DATA_DIR)/,AUDIOHED.WL1 AUDIOT.WL1 GAMEMAPS.WL1 \
+	MAPHEAD.WL1 VGADICT.WL1 VGAGRAPH.WL1 VGAHEAD.WL1 VSWAP.WL1)
+
+$(DATA_ZIP):
+	$(SAY) "  GET   $(DATA_URL)"
+	$(Q)mkdir -p $(DATA_DIR)
+	$(Q)curl -fsSL --retry 3 -o $@.part $(DATA_URL)
+	$(Q)echo "$(DATA_SHA256)  $@.part" | shasum -a 256 -c - >/dev/null
+	$(Q)mv $@.part $@
+
+$(DATA_FILES): $(DATA_ZIP)
+	$(SAY) "  DATA  $@"
+	$(Q)unzip -q -o -j $(DATA_ZIP) $(notdir $@) -d $(DATA_DIR)
+	$(Q)touch $@
+
+.PHONY: data
+data: $(DATA_FILES)
 
 # Files made by the tools in tools/, into build/gen.
 GEN_DIR := $(BUILD_DIR)/gen
 
-$(GEN_DIR)/gamepal.c: tools/gamepal.py $(DATA_DIR)/GAMEPAL.OBJ
+$(GEN_DIR)/gamepal.c: tools/gamepal.py $(GAMEPAL)
 	$(SAY) "  GEN   $@"
 	$(Q)mkdir -p $(GEN_DIR)
-	$(Q)python3 -I tools/gamepal.py $(DATA_DIR)/GAMEPAL.OBJ $@
+	$(Q)python3 -I tools/gamepal.py $(GAMEPAL) $@
 
 $(GEN_DIR)/sintab.c: tools/sintab.py
 	$(SAY) "  GEN   $@"
@@ -104,13 +144,14 @@ $(GEN_DIR)/sintab.c: tools/sintab.py
 	$(Q)python3 -I tools/sintab.py $@
 
 .PHONY: all release dirs clean
-all: $(OUT_DIR)/$(NAME).nex
+all: data $(OUT_DIR)/$(NAME).nex
 
 release:
 	$(Q)$(MAKE) all BUILD_TYPE=release
 
 dirs:
 	$(Q)mkdir -p $(TMP_DIR)
+	$(Q)docker image inspect $(Z88DK_IMAGE) >/dev/null 2>&1 || docker pull $(Z88DK_IMAGE)
 
 $(TMP_DIR)/main.o: $(call sp_lst_files,src/main.lst) $(call sp_rel,$(SP_MAIN_LISTS)) $(SP_SRCS_main) $(SP_ASSETS_main) $(DEPS) | dirs
 	$(SAY) "  CC    main memory (src/main.lst)"
