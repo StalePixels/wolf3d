@@ -2,7 +2,15 @@
 
 A port of [id Software's Wolfenstein 3D](https://github.com/id-software/wolf3d) to the ZX Spectrum Next, as a NEX program built on the [gitinit2gameshit](https://github.com/StalePixels/gitinit2gameshit) framework. It requires core 3.03.03 and a 2 MB Next, and uses Layer 2 in 320x256 mode. At start it asks NextZXOS how much RAM the Next has (`sp_page_total`); on a Next with less than 2 MB it stops with `2MB RAM needed` on the loading screen.
 
-The program plays episode 1 of the v1.4 shareware release from the data files in its own folder. A loading screen shows each start-up step, the file it reads and a progress bar, and any error. Then come the title picture, then levels 1 to 9 and the secret level 10 on medium difficulty, with the enemies, weapons, items, doors, push walls, status bar, digitized sound effects and the AdLib music on the three AY chips. The port has no menu, no save or load, no intermission or death screens, and no AdLib or PC speaker sound effects.
+It plays episode 1 of the v1.4 shareware release on medium difficulty: levels 1 to 9 and the secret level 10, with the enemies, weapons, items, doors, push walls and status bar. The game's AdLib music is converted for the three AY chips, and its digitized sounds, such as gunshots and shouts, play as samples.
+
+These parts of the PC game are missing:
+
+- the menu, and save and load
+- the screens between levels and after a death
+- the sounds that the PC game plays only on the AdLib or the PC speaker, such as picking up an item
+
+A loading screen shows each start-up step, the file it reads, a progress bar, and any error.
 
 ## Controls
 
@@ -32,7 +40,7 @@ make
 
 `make` writes `build/debug/wolf3d.nex`. `make release` writes `build/release/wolf3d.nex` with zsdcc's deeper register search, which is slower to compile.
 
-The game data is the v1.4 shareware release of Wolfenstein 3D, from [archive.org](https://archive.org/details/wolf3dsw). Its `.WL1` files go into `data/`. If you delete any of them, `make` gets them again and compiles nothing. Other versions of the game have different files, and do not work.
+The game data is the v1.4 shareware release of Wolfenstein 3D, from [archive.org](https://archive.org/details/wolf3dsw). Its `.WL1` files go into `data/`. Other versions of the game have different files, and do not work.
 
 The build makes two C files: [tools/gamepal.py](tools/gamepal.py) converts id's palette, [GAMEPAL.OBJ](https://github.com/id-software/wolf3d/blob/master/WOLFSRC/OBJ/GAMEPAL.OBJ), and [tools/sintab.py](tools/sintab.py) makes the sine table.
 
@@ -62,4 +70,4 @@ The ported parts of id's source are marked with the id function they come from.
 
 ## Credits and licence
 
-Wolfenstein 3D is by id Software. The ported parts of id's source stay under id's terms, in [LICENSE.DOC](https://github.com/id-software/wolf3d/blob/master/WOLFSRC/README/LICENSE.DOC) of id's source release. Everything else is under the MIT licence, in [LICENSE](LICENSE).
+Wolfenstein 3D is by id Software. The ported parts of id's source stay under id's terms, in the [README of id's source release](https://github.com/id-software/wolf3d/blob/master/README.rst). Everything else is under the MIT licence, in [LICENSE](LICENSE).
